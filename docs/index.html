@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TallerControl Movil - Prototipo de navegacion</title>
+<meta name="description" content="Prototipo navegable de la aplicacion movil TallerControl. Solo interacciones de navegacion, sin logica de negocio.">
+<style>
+  :root{
+    --azul:#13293d;
+    --azul2:#1b3a57;
+    --naranjo:#e8720c;
+    --fondo:#f2f4f7;
+    --borde:#dfe3e8;
+    --texto:#1d2430;
+    --gris:#6b7682;
+    --verde:#1e8e5a;
+    --rojo:#c0392b;
+    --amarillo:#b7791f;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:#0d1b26;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    color:var(--texto);
+    display:flex;justify-content:center;align-items:flex-start;
+    min-height:100vh;
+  }
+  /* El marco solo se ve en pantallas grandes, para poder revisar el
+     prototipo desde un computador. En un telefono ocupa todo el ancho. */
+  #marco{
+    width:100%;max-width:390px;height:100vh;max-height:844px;
+    background:var(--fondo);position:relative;overflow:hidden;
+    display:flex;flex-direction:column;
+  }
+  @media(min-width:820px){
+    body{align-items:center;}
+    #marco{border-radius:28px;box-shadow:0 18px 50px rgba(0,0,0,.45);height:844px;}
+  }
+
+  header.barra{
+    background:var(--azul);color:#fff;padding:14px 16px 12px;
+    display:flex;align-items:center;gap:10px;flex:0 0 auto;
+  }
+  header.barra .volver{
+    background:none;border:0;color:#fff;font-size:20px;line-height:1;
+    padding:0 4px 0 0;cursor:pointer;
+  }
+  header.barra h1{font-size:17px;margin:0;font-weight:600;flex:1;}
+  header.barra .sub{font-size:12px;opacity:.75;margin-top:2px;display:block;font-weight:400;}
+  header.barra .accion{
+    background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:8px;
+    padding:6px 10px;font-size:12px;cursor:pointer;
+  }
+
+  main{flex:1 1 auto;overflow-y:auto;padding:14px 16px 90px;}
+  .pantalla{display:none;}
+  .pantalla.activa{display:block;}
+
+  .buscador{
+    width:100%;border:1px solid var(--borde);border-radius:10px;
+    padding:10px 12px;font-size:14px;background:#fff;margin-bottom:10px;
+  }
+  .chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:10px;}
+  .chip{
+    border:1px solid var(--borde);background:#fff;border-radius:999px;
+    padding:6px 12px;font-size:12px;white-space:nowrap;cursor:pointer;color:var(--gris);
+  }
+  .chip.on{background:var(--azul);border-color:var(--azul);color:#fff;}
+
+  .tarjeta{
+    background:#fff;border:1px solid var(--borde);border-radius:12px;
+    padding:12px 14px;margin-bottom:10px;cursor:pointer;
+  }
+  .tarjeta .fila{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+  .folio{font-weight:700;font-size:14px;color:var(--azul);}
+  .motivo{font-size:13px;margin:6px 0 8px;line-height:1.35;}
+  .meta{font-size:12px;color:var(--gris);display:flex;gap:12px;flex-wrap:wrap;}
+  .etiqueta{
+    font-size:11px;border-radius:999px;padding:3px 9px;font-weight:600;white-space:nowrap;
+  }
+  .e-re{background:#e8eef4;color:var(--azul2);}
+  .e-di{background:#fdf2dc;color:var(--amarillo);}
+  .e-er{background:#fbe3e0;color:var(--rojo);}
+  .e-rp{background:#fde8d4;color:#9c4a06;}
+  .e-li{background:#dff2e6;color:var(--verde);}
+  .e-en{background:#eceff2;color:var(--gris);}
+
+  .resumen{display:flex;gap:8px;margin-bottom:12px;}
+  .resumen div{
+    flex:1;background:#fff;border:1px solid var(--borde);border-radius:12px;
+    padding:10px;text-align:center;
+  }
+  .resumen strong{display:block;font-size:20px;color:var(--azul);}
+  .resumen span{font-size:11px;color:var(--gris);}
+
+  .bloque{background:#fff;border:1px solid var(--borde);border-radius:12px;padding:14px;margin-bottom:12px;}
+  .bloque h2{font-size:13px;margin:0 0 10px;color:var(--gris);text-transform:uppercase;letter-spacing:.4px;}
+  .dato{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #f0f2f4;font-size:13px;}
+  .dato:last-child{border-bottom:0;}
+  .dato span{color:var(--gris);}
+  .dato b{font-weight:600;text-align:right;}
+
+  label{display:block;font-size:12px;color:var(--gris);margin:0 0 5px;}
+  .campo{margin-bottom:12px;}
+  input,select,textarea{
+    width:100%;border:1px solid var(--borde);border-radius:10px;padding:10px 12px;
+    font-size:14px;font-family:inherit;background:#fff;color:var(--texto);
+  }
+  textarea{resize:none;}
+
+  .boton{
+    width:100%;border:0;border-radius:10px;padding:13px;font-size:15px;
+    font-weight:600;cursor:pointer;background:var(--naranjo);color:#fff;
+  }
+  .boton.sec{background:#fff;color:var(--azul);border:1px solid var(--borde);margin-top:8px;}
+  .boton.peligro{background:#fff;color:var(--rojo);border:1px solid #f0c8c3;margin-top:8px;}
+
+  .aviso{
+    background:#fff6e8;border:1px solid #f3dcb8;color:#8a5a12;
+    border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.45;margin-bottom:12px;
+  }
+
+  nav.inferior{
+    position:absolute;left:0;right:0;bottom:0;background:#fff;
+    border-top:1px solid var(--borde);display:flex;padding:8px 4px 10px;
+  }
+  nav.inferior button{
+    flex:1;background:none;border:0;font-size:10.5px;color:var(--gris);
+    cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:inherit;
+  }
+  nav.inferior button .ic{font-size:17px;line-height:1;}
+  nav.inferior button.on{color:var(--naranjo);font-weight:600;}
+  nav.inferior.oculta{display:none;}
+
+  .fab{
+    position:absolute;right:18px;bottom:82px;width:52px;height:52px;border-radius:50%;
+    background:var(--naranjo);color:#fff;border:0;font-size:26px;line-height:1;
+    box-shadow:0 6px 16px rgba(232,114,12,.42);cursor:pointer;
+  }
+  .fab.oculta{display:none;}
+
+  /* Pantalla de ingreso */
+  #ingreso{text-align:center;padding-top:44px;}
+  #ingreso .logo{
+    width:74px;height:74px;border-radius:20px;background:var(--azul);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 16px;
+  }
+  #ingreso h2{margin:0 0 4px;font-size:22px;color:var(--azul);}
+  #ingreso p.lead{margin:0 0 26px;font-size:13px;color:var(--gris);}
+  #ingreso form{text-align:left;}
+  .pie{font-size:11px;color:var(--gris);margin-top:18px;line-height:1.5;}
+</style>
+</head>
+<body>
+<div id="marco">
+
+  <header class="barra" id="cabecera">
+    <button class="volver" id="btnVolver" onclick="volver()" style="display:none">&#8592;</button>
+    <h1 id="tituloBarra">TallerControl<span class="sub" id="subBarra">Diesel Norte - Santiago</span></h1>
+    <button class="accion" id="btnAccion" style="display:none" onclick="ir('perfil')">Perfil</button>
+  </header>
+
+  <main id="contenido">
+
+    <!-- 1. Ingreso -->
+    <section class="pantalla activa" id="ingreso">
+      <div class="logo">&#128295;</div>
+      <h2>TallerControl</h2>
+      <p class="lead">Gestion de ordenes de trabajo en terreno</p>
+      <form onsubmit="ir('ordenes');return false;">
+        <div class="campo">
+          <label for="usuario">Usuario</label>
+          <input id="usuario" type="text" value="jefetaller" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="clave">Contrasena</label>
+          <input id="clave" type="password" value="taller2026">
+        </div>
+        <button class="boton" type="submit">Ingresar</button>
+        <button class="boton sec" type="button" onclick="ir('ordenes')">Continuar sin conexion</button>
+      </form>
+      <p class="pie">Prototipo de navegacion. Las credenciales que aparecen cargadas<br>son las del ambiente de prueba del proyecto.</p>
+    </section>
+
+    <!-- 2. Listado de ordenes -->
+    <section class="pantalla" id="ordenes">
+      <div class="resumen">
+        <div><strong>6</strong><span>Ordenes activas</span></div>
+        <div><strong>1</strong><span>Esperando repuesto</span></div>
+        <div><strong>1</strong><span>Listas para retiro</span></div>
+      </div>
+      <input class="buscador" type="search" placeholder="Buscar por folio, patente o mecanico">
+      <div class="chips">
+        <button class="chip on">Todas</button>
+        <button class="chip">Recibido</button>
+        <button class="chip">Diagnostico</button>
+        <button class="chip">Repuesto</button>
+        <button class="chip">Reparacion</button>
+        <button class="chip">Listo</button>
+      </div>
+
+      <div class="tarjeta" onclick="ir('detalle')">
+        <div class="fila"><span class="folio">OT-2026-001</span><span class="etiqueta e-rp">En reparacion</span></div>
+        <p class="motivo">Cambio de pastillas de freno delanteras</p>
+        <div class="meta"><span>JKLM12 - Mercedes-Benz Actros</span><span>Luis Caceres</span></div>
+      </div>
+      <div class="tarjeta" onclick="ir('detalle')">
+        <div class="fila"><span class="folio">OT-2026-002</span><span class="etiqueta e-di">En diagnostico</span></div>
+        <p class="motivo">Revision de sistema de enfriamiento</p>
+        <div class="meta"><span>BCDF45 - Volvo FH 460</span><span>Marco Araya</span></div>
+      </div>
+      <div class="tarjeta" onclick="ir('detalle')">
+        <div class="fila"><span class="folio">OT-2026-003</span><span class="etiqueta e-er">Esperando repuesto</span></div>
+        <p class="motivo">Falla intermitente en luces de tablero</p>
+        <div class="meta"><span>GHJK78 - Scania R 450</span><span>Luis Caceres</span></div>
+      </div>
+      <div class="tarjeta" onclick="ir('detalle')">
+        <div class="fila"><span class="folio">OT-2026-004</span><span class="etiqueta e-li">Listo</span></div>
+        <p class="motivo">Mantencion programada de 20.000 km</p>
+        <div class="meta"><span>LMNP11 - Freightliner Cascadia</span><span>Hector Munoz</span></div>
+      </div>
+      <div class="tarjeta" onclick="ir('detalle')">
+        <div class="fila"><span class="folio">OT-2026-005</span><span class="etiqueta e-re">Recibido</span></div>
+        <p class="motivo">Ruido en suspension trasera</p>
+        <div class="meta"><span>QRST33 - Hino 500 Series</span><span>Marco Araya</span></div>
+      </div>
+      <div class="tarjeta" onclick="ir('detalle')">
+        <div class="fila"><span class="folio">OT-2026-006</span><span class="etiqueta e-en">Entregado</span></div>
+        <p class="motivo">Cambio de filtro de petroleo y aceite</p>
+        <div class="meta"><span>JKLM12 - Mercedes-Benz Actros</span><span>Hector Munoz</span></div>
+      </div>
+    </section>
+
+    <!-- 3. Detalle de la orden -->
+    <section class="pantalla" id="detalle">
+      <div class="bloque">
+        <div class="fila" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <span class="folio" style="font-size:16px;">OT-2026-001</span>
+          <span class="etiqueta e-rp">En reparacion</span>
+        </div>
+        <div class="dato"><span>Motivo de ingreso</span><b>Cambio de pastillas de freno delanteras</b></div>
+        <div class="dato"><span>Fecha de ingreso</span><b>12-11-2026</b></div>
+        <div class="dato"><span>Kilometraje</span><b>412.500 km</b></div>
+        <div class="dato"><span>Mecanico asignado</span><b>Luis Caceres</b></div>
+      </div>
+      <div class="bloque">
+        <h2>Vehiculo</h2>
+        <div class="dato"><span>Patente</span><b>JKLM12</b></div>
+        <div class="dato"><span>Marca y modelo</span><b>Mercedes-Benz Actros 2645</b></div>
+        <div class="dato"><span>Ano</span><b>2019</b></div>
+      </div>
+      <div class="bloque">
+        <h2>Cliente</h2>
+        <div class="dato"><span>Razon social</span><b>Transportes Quilicura SpA</b></div>
+        <div class="dato"><span>RUT</span><b>76543210-3</b></div>
+        <div class="dato"><span>Telefono</span><b>+56 9 8765 4321</b></div>
+      </div>
+      <button class="boton" onclick="ir('formulario')">Editar orden</button>
+      <button class="boton sec" onclick="ir('ordenes')">Adjuntar foto del diagnostico</button>
+      <button class="boton peligro" onclick="ir('ordenes')">Eliminar orden</button>
+    </section>
+
+    <!-- 4. Formulario de orden -->
+    <section class="pantalla" id="formulario">
+      <div class="aviso">Prototipo de navegacion: el formulario muestra los campos
+        del modelo OrdenTrabajo, pero todavia no guarda informacion.</div>
+      <div class="campo"><label>Folio</label><input type="text" value="OT-2026-007"></div>
+      <div class="campo"><label>Vehiculo</label>
+        <select>
+          <option>JKLM12 - Mercedes-Benz Actros 2645</option>
+          <option>BCDF45 - Volvo FH 460</option>
+          <option>GHJK78 - Scania R 450</option>
+          <option>LMNP11 - Freightliner Cascadia</option>
+          <option>QRST33 - Hino 500 Series</option>
+        </select>
+      </div>
+      <div class="campo"><label>Motivo de ingreso</label><textarea rows="2" placeholder="Describa la falla reportada"></textarea></div>
+      <div class="campo"><label>Kilometraje</label><input type="text" inputmode="numeric" placeholder="412500"></div>
+      <div class="campo"><label>Estado</label>
+        <select>
+          <option>Recibido</option><option>En diagnostico</option>
+          <option>Esperando repuesto</option><option>En reparacion</option>
+          <option>Listo</option><option>Entregado</option>
+        </select>
+      </div>
+      <div class="campo"><label>Mecanico asignado</label>
+        <select><option>Luis Caceres</option><option>Marco Araya</option><option>Hector Munoz</option></select>
+      </div>
+      <div class="campo"><label>Fecha de ingreso</label><input type="date" value="2026-11-29"></div>
+      <div class="campo"><label>Foto del diagnostico</label><input type="file" accept="image/*"></div>
+      <button class="boton" onclick="ir('ordenes')">Guardar orden</button>
+      <button class="boton sec" onclick="volver()">Cancelar</button>
+    </section>
+
+    <!-- 5. Vehiculos -->
+    <section class="pantalla" id="vehiculos">
+      <input class="buscador" type="search" placeholder="Buscar por patente o marca">
+      <div class="tarjeta" onclick="ir('detalle')">
+        <div class="fila"><span class="folio">JKLM12</span><span class="etiqueta e-re">2 ordenes</span></div>
+        <p class="motivo">Mercedes-Benz Actros 2645 - 2019</p>
+        <div class="meta"><span>Transportes Quilicura SpA</span></div>
+      </div>
+      <div class="tarjeta" onclick="ir('detalle')">
+        <div class="fila"><span class="folio">BCDF45</span><span class="etiqueta e-re">1 orden</span></div>
+        <p class="motivo">Volvo FH 460 - 2021</p>
+        <div class="meta"><span>Transportes Quilicura SpA</span></div>
+      </div>
+      <div class="tarjeta" onclick="ir('detalle')">
+        <div class="fila"><span class="folio">GHJK78</span><span class="etiqueta e-re">1 orden</span></div>
+        <p class="motivo">Scania R 450 - 2018</p>
+        <div class="meta"><span>Aridos del Maipo Ltda</span></div>
+      </div>
+      <div class="tarjeta" onclick="ir('detalle')">
+        <div class="fila"><span class="folio">LMNP11</span><span class="etiqueta e-re">1 orden</span></div>
+        <p class="motivo">Freightliner Cascadia - 2022</p>
+        <div class="meta"><span>Aridos del Maipo Ltda</span></div>
+      </div>
+      <div class="tarjeta" onclick="ir('detalle')">
+        <div class="fila"><span class="folio">QRST33</span><span class="etiqueta e-re">1 orden</span></div>
+        <p class="motivo">Hino 500 Series - 2017</p>
+        <div class="meta"><span>Juan Perez Soto</span></div>
+      </div>
+    </section>
+
+    <!-- 6. Clientes -->
+    <section class="pantalla" id="clientes">
+      <input class="buscador" type="search" placeholder="Buscar por nombre o RUT">
+      <div class="tarjeta" onclick="ir('vehiculos')">
+        <div class="fila"><span class="folio">Transportes Quilicura SpA</span><span class="etiqueta e-li">2 camiones</span></div>
+        <div class="meta" style="margin-top:8px;"><span>76543210-3</span><span>+56 9 8765 4321</span></div>
+      </div>
+      <div class="tarjeta" onclick="ir('vehiculos')">
+        <div class="fila"><span class="folio">Aridos del Maipo Ltda</span><span class="etiqueta e-li">2 camiones</span></div>
+        <div class="meta" style="margin-top:8px;"><span>77112233-7</span><span>+56 9 7654 3210</span></div>
+      </div>
+      <div class="tarjeta" onclick="ir('vehiculos')">
+        <div class="fila"><span class="folio">Juan Perez Soto</span><span class="etiqueta e-li">1 camion</span></div>
+        <div class="meta" style="margin-top:8px;"><span>12345678-5</span><span>+56 9 6543 2109</span></div>
+      </div>
+    </section>
+
+    <!-- 7. Perfil -->
+    <section class="pantalla" id="perfil">
+      <div class="bloque">
+        <h2>Sesion</h2>
+        <div class="dato"><span>Usuario</span><b>jefetaller</b></div>
+        <div class="dato"><span>Rol</span><b>Jefe de taller</b></div>
+        <div class="dato"><span>Sucursal</span><b>Diesel Norte - Santiago</b></div>
+      </div>
+      <div class="bloque">
+        <h2>Aplicacion</h2>
+        <div class="dato"><span>Version</span><b>0.1.0 (prototipo)</b></div>
+        <div class="dato"><span>Servicio web</span><b>TallerControl Django</b></div>
+        <div class="dato"><span>Modo</span><b>Datos de demostracion</b></div>
+      </div>
+      <div class="aviso">Esta version solo implementa la navegacion entre vistas.
+        La sincronizacion con el servicio web queda planificada para la siguiente etapa.</div>
+      <button class="boton sec" onclick="ir('ingreso')">Cerrar sesion</button>
+    </section>
+
+  </main>
+
+  <button class="fab oculta" id="fab" onclick="ir('formulario')">+</button>
+
+  <nav class="inferior oculta" id="navInferior">
+    <button data-destino="ordenes" onclick="ir('ordenes')"><span class="ic">&#128203;</span>Ordenes</button>
+    <button data-destino="vehiculos" onclick="ir('vehiculos')"><span class="ic">&#128667;</span>Vehiculos</button>
+    <button data-destino="clientes" onclick="ir('clientes')"><span class="ic">&#128100;</span>Clientes</button>
+    <button data-destino="perfil" onclick="ir('perfil')"><span class="ic">&#9881;</span>Perfil</button>
+  </nav>
+
+</div>
+
+<script>
+// Prototipo de navegacion. No hay logica de negocio: cada pantalla es una
+// seccion del documento y la funcion ir() solo cambia cual esta visible.
+var PANTALLAS = {
+  ingreso:    {titulo:'TallerControl', sub:'Diesel Norte - Santiago', volver:false, nav:false, fab:false, tab:null},
+  ordenes:    {titulo:'Ordenes de trabajo', sub:'6 ordenes registradas', volver:false, nav:true, fab:true, tab:'ordenes'},
+  detalle:    {titulo:'Detalle de la orden', sub:'OT-2026-001', volver:true, nav:true, fab:false, tab:'ordenes'},
+  formulario: {titulo:'Nueva orden', sub:'Complete los datos del ingreso', volver:true, nav:true, fab:false, tab:'ordenes'},
+  vehiculos:  {titulo:'Vehiculos', sub:'5 camiones registrados', volver:false, nav:true, fab:false, tab:'vehiculos'},
+  clientes:   {titulo:'Clientes', sub:'3 clientes registrados', volver:false, nav:true, fab:false, tab:'clientes'},
+  perfil:     {titulo:'Perfil', sub:'jefetaller', volver:false, nav:true, fab:false, tab:'perfil'}
+};
+
+var historial = ['ingreso'];
+
+function ir(destino){
+  var cfg = PANTALLAS[destino];
+  if(!cfg){ return; }
+  if(historial[historial.length-1] !== destino){ historial.push(destino); }
+  pintar(destino);
+}
+
+function volver(){
+  if(historial.length > 1){ historial.pop(); }
+  pintar(historial[historial.length-1]);
+}
+
+function pintar(destino){
+  var cfg = PANTALLAS[destino];
+  var secciones = document.querySelectorAll('.pantalla');
+  for(var i=0;i<secciones.length;i++){
+    secciones[i].classList.toggle('activa', secciones[i].id === destino);
+  }
+  document.getElementById('tituloBarra').innerHTML =
+    cfg.titulo + '<span class="sub">' + cfg.sub + '</span>';
+  document.getElementById('btnVolver').style.display = cfg.volver ? 'block' : 'none';
+  document.getElementById('btnAccion').style.display = (destino === 'ordenes') ? 'block' : 'none';
+  document.getElementById('navInferior').classList.toggle('oculta', !cfg.nav);
+  document.getElementById('fab').classList.toggle('oculta', !cfg.fab);
+
+  var botones = document.querySelectorAll('nav.inferior button');
+  for(var j=0;j<botones.length;j++){
+    botones[j].classList.toggle('on', botones[j].dataset.destino === cfg.tab);
+  }
+  document.getElementById('contenido').scrollTop = 0;
+}
+
+// Los chips de estado solo cambian de color, el filtrado real se hara
+// cuando la aplicacion se conecte al servicio web.
+var chips = document.querySelectorAll('.chip');
+for(var k=0;k<chips.length;k++){
+  chips[k].addEventListener('click', function(evento){
+    for(var m=0;m<chips.length;m++){ chips[m].classList.remove('on'); }
+    evento.currentTarget.classList.add('on');
+  });
+}
+
+// Permite abrir el prototipo directamente en una pantalla, por ejemplo
+// index.html#detalle, que es lo que se usa para capturar los mockups.
+function desdeHash(){
+  var destino = (location.hash || '').replace('#','');
+  if(PANTALLAS[destino]){ historial = ['ingreso', destino]; pintar(destino); }
+  else { pintar('ingreso'); }
+}
+window.addEventListener('hashchange', desdeHash);
+desdeHash();
+</script>
+</body>
+</html>
