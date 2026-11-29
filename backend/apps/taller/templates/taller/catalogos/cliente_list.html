@@ -1,0 +1,37 @@
+{% extends 'taller/fragments/base.html' %}
+{% block titulo %}Clientes | TallerControl{% endblock %}
+{% block main-content %}
+    <h5>Clientes</h5>
+    <div class="row">
+        <div class="col s12">
+            {% if not clientes %}
+                <div class="card-panel amber darken-2">
+                    <span class="white-text">No hay clientes registrados.</span>
+                </div>
+            {% else %}
+                <table class="striped highlight responsive-table">
+                    <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>RUT</th>
+                        <th>Teléfono</th>
+                        <th>Correo</th>
+                        <th>Vehículos</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for cliente in clientes %}
+                        <tr>
+                            <td>{{ cliente.name }}</td>
+                            <td>{{ cliente.rut }}</td>
+                            <td>{{ cliente.telefono }}</td>
+                            <td>{{ cliente.correo }}</td>
+                            <td>{{ cliente.vehiculos.count }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

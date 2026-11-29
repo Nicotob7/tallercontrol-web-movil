@@ -1,0 +1,39 @@
+{% extends 'taller/fragments/base.html' %}
+{% block titulo %}Vehículos | TallerControl{% endblock %}
+{% block main-content %}
+    <h5>Vehículos</h5>
+    <div class="row">
+        <div class="col s12">
+            {% if not vehiculos %}
+                <div class="card-panel amber darken-2">
+                    <span class="white-text">No hay vehículos registrados.</span>
+                </div>
+            {% else %}
+                <table class="striped highlight responsive-table">
+                    <thead>
+                    <tr>
+                        <th>Patente</th>
+                        <th>Marca</th>
+                        <th>Modelo</th>
+                        <th>Año</th>
+                        <th>Cliente</th>
+                        <th>Órdenes</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for vehiculo in vehiculos %}
+                        <tr>
+                            <td>{{ vehiculo.patente }}</td>
+                            <td>{{ vehiculo.marca }}</td>
+                            <td>{{ vehiculo.modelo }}</td>
+                            <td>{{ vehiculo.anio }}</td>
+                            <td>{{ vehiculo.cliente.name }}</td>
+                            <td>{{ vehiculo.ordenes.count }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}
