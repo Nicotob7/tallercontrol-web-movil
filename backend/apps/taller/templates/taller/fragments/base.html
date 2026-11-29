@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <!-- En el ejemplo entregado el titulo decia "Document" en todas las
+         paginas. Aqui cada vista define su propio titulo. -->
+    <title>{% block titulo %}TallerControl{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
+    <style>
+        .errorlist { color: #F44336 !important; list-style: none; padding-left: 0; }
+        .chip-estado { font-size: 12px; }
+    </style>
+</head>
+<body>
+<nav class="blue darken-3" role="navigation">
+    <div class="nav-wrapper container">
+        <a id="logo-container" href="{% url 'taller:inicio' %}" class="brand-logo">TallerControl</a>
+        {% if request.user.is_authenticated %}
+            <ul class="right hide-on-med-and-down">
+                <li><a href="{% url 'taller:inicio' %}">Órdenes</a></li>
+                <li><a href="{% url 'taller:vehiculo-lista' %}">Vehículos</a></li>
+                <li><a href="{% url 'taller:cliente-lista' %}">Clientes</a></li>
+                <li>
+                    {# El cierre de sesión se envía por POST, no con un enlace. #}
+                    <form method="post" action="{% url 'taller:log-out' %}" style="margin:0">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-flat white-text"
+                                style="text-transform:none">Salir ({{ request.user.username }})</button>
+                    </form>
+                </li>
+            </ul>
+            <ul id="nav-mobile" class="sidenav">
+                <li><a href="{% url 'taller:inicio' %}">Órdenes</a></li>
+                <li><a href="{% url 'taller:vehiculo-lista' %}">Vehículos</a></li>
+                <li><a href="{% url 'taller:cliente-lista' %}">Clientes</a></li>
+            </ul>
+            <a href="#" data-target="nav-mobile" class="sidenav-trigger">
+                <i class="material-icons">menu</i></a>
+        {% endif %}
+    </div>
+</nav>
+<div class="container">
+    <div class="section">
+        {% block main-content %}{% endblock %}
+    </div>
+    <br><br>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        M.AutoInit();
+    });
+</script>
+</body>
+</html>
