@@ -1,0 +1,6 @@
+# Version LTS de Django, con soporte de seguridad hasta abril de 2028.
+Django==5.2.19
+# Permite dar formato a los campos del formulario desde la plantilla.
+django-widget-tweaks==1.5.1
+# Necesaria para el campo ImageField de la foto del diagnostico.
+Pillow>=11.0
