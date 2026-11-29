@@ -1,0 +1,35 @@
+{% extends 'taller/fragments/base.html' %}
+{% block titulo %}Orden {{ orden.folio }} | TallerControl{% endblock %}
+{% block main-content %}
+    <div class="row">
+        <div class="col s12 m10 offset-m1">
+            <div class="card">
+                {% if orden.foto %}
+                    <div class="card-image">
+                        <img src="{{ orden.foto.url }}" height="320" style="object-fit: cover;"
+                             alt="Foto del diagnóstico">
+                    </div>
+                {% endif %}
+                <div class="card-content">
+                    {# En el ejemplo entregado este titulo estaba escrito a mano. #}
+                    <span class="card-title">Orden {{ orden.folio }}</span>
+                    <p><b>Estado: </b>{{ orden.get_estado_display }}</p>
+                    <p><b>Vehículo: </b>{{ orden.vehiculo }}</p>
+                    <p><b>Cliente: </b>{{ orden.vehiculo.cliente.name }}
+                        ({{ orden.vehiculo.cliente.rut }})</p>
+                    <p><b>Motivo de ingreso: </b>{{ orden.motivo }}</p>
+                    <p><b>Kilometraje: </b>{{ orden.kilometraje }} km</p>
+                    <p><b>Mecánico asignado: </b>{{ orden.mecanico }}</p>
+                    <p><b>Fecha de ingreso: </b>{{ orden.fecha_ingreso }}</p>
+                    <p><b>Creada: </b>{{ orden.created }}</p>
+                    <p><b>Última actualización: </b>{{ orden.updated }}</p>
+                </div>
+                <div class="card-action">
+                    <a href="{{ orden.get_edit_url }}">Editar</a>
+                    <a href="{{ orden.get_delete_url }}" class="red-text">Eliminar</a>
+                    <a href="{% url 'taller:inicio' %}">Volver al listado</a>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

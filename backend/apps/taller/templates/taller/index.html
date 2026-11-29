@@ -1,0 +1,103 @@
+{% extends 'taller/fragments/base.html' %}
+{% block titulo %}Órdenes de trabajo | TallerControl{% endblock %}
+{% block main-content %}
+    <div class="row">
+        <div class="col s12">
+            <h5 class="left">Órdenes de trabajo</h5>
+            <a class="waves-effect waves-light btn right blue darken-3"
+               href="{% url 'taller:orden-crear' %}">
+                <i class="material-icons left">add</i>Nueva orden</a>
+        </div>
+    </div>
+
+    {# Buscador y filtro por estado. No existian en el ejemplo entregado. #}
+    <div class="row">
+        <form method="get" class="col s12">
+            <div class="input-field col s12 m5">
+                <input type="text" name="buscar" id="buscar" value="{{ buscar }}">
+                <label for="buscar">Buscar por folio o patente</label>
+            </div>
+            <div class="input-field col s12 m4">
+                <select name="estado" id="estado">
+                    <option value="">Todos los estados</option>
+                    {% for valor, etiqueta in estados %}
+                        <option value="{{ valor }}" {% if valor == estado %}selected{% endif %}>
+                            {{ etiqueta }}</option>
+                    {% endfor %}
+                </select>
+                <label for="estado">Estado</label>
+            </div>
+            <div class="input-field col s12 m3">
+                <button class="btn waves-effect waves-light grey darken-2" type="submit">
+                    Filtrar<i class="material-icons right">search</i></button>
+            </div>
+        </form>
+    </div>
+
+    <div class="row">
+        <div class="col s12">
+            {% if not ordenes %}
+                <div class="card-panel amber darken-2">
+                    <span class="white-text">No hay órdenes registradas con ese criterio.</span>
+                </div>
+            {% else %}
+                <table class="striped highlight responsive-table">
+                    <thead>
+                    <tr>
+                        <th>Folio</th>
+                        <th>Patente</th>
+                        <th>Cliente</th>
+                        <th>Motivo</th>
+                        <th>Estado</th>
+                        <th>Mecánico</th>
+                        <th>Ingreso</th>
+                        <th>Opciones</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for orden in ordenes %}
+                        <tr>
+                            <td>{{ orden.folio }}</td>
+                            <td>{{ orden.vehiculo.patente }}</td>
+                            <td>{{ orden.vehiculo.cliente.name }}</td>
+                            <td>{{ orden.motivo|truncatechars:60 }}</td>
+                            <td><span class="chip chip-estado">{{ orden.get_estado_display }}</span></td>
+                            <td>{{ orden.mecanico }}</td>
+                            <td>{{ orden.fecha_ingreso }}</td>
+                            <td>
+                                <a class="btn-floating btn-small waves-effect waves-light green"
+                                   href="{{ orden.get_detail_url }}" title="Ver">
+                                    <i class="material-icons">visibility</i></a>
+                                <a class="btn-floating btn-small waves-effect waves-light blue"
+                                   href="{{ orden.get_edit_url }}" title="Editar">
+                                    <i class="material-icons">edit</i></a>
+                                <a class="btn-floating btn-small waves-effect waves-light red"
+                                   href="{{ orden.get_delete_url }}" title="Eliminar">
+                                    <i class="material-icons">delete</i></a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+
+                {# Paginacion. Tampoco existia en el ejemplo entregado. #}
+                {% if pagina.has_other_pages %}
+                    <ul class="pagination center-align">
+                        {% if pagina.has_previous %}
+                            <li class="waves-effect">
+                                <a href="?buscar={{ buscar }}&estado={{ estado }}&pagina={{ pagina.previous_page_number }}">
+                                    <i class="material-icons">chevron_left</i></a></li>
+                        {% endif %}
+                        <li class="active blue darken-3">
+                            <a href="#">{{ pagina.number }} de {{ pagina.paginator.num_pages }}</a></li>
+                        {% if pagina.has_next %}
+                            <li class="waves-effect">
+                                <a href="?buscar={{ buscar }}&estado={{ estado }}&pagina={{ pagina.next_page_number }}">
+                                    <i class="material-icons">chevron_right</i></a></li>
+                        {% endif %}
+                    </ul>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

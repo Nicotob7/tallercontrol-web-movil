@@ -1,0 +1,19 @@
+{% extends 'taller/fragments/base.html' %}
+{% block titulo %}Ingreso | TallerControl{% endblock %}
+{% block main-content %}
+    <div class="center-align">
+        <i class="material-icons blue-text text-darken-3" style="font-size: 120px;">local_shipping</i>
+        <h5>TallerControl</h5>
+        <p class="grey-text">Gestión de órdenes de trabajo del taller</p>
+    </div>
+    <div class="row">
+        <div class="col s12 m8 offset-m2">
+            {% if message %}
+                <div class="card-panel red darken-1">
+                    <span class="white-text">{{ message }}</span>
+                </div>
+            {% endif %}
+            {% include 'taller/fragments/forms.html' with accion='Ingresar' %}
+        </div>
+    </div>
+{% endblock %}
